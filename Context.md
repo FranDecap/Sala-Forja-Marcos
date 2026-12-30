@@ -27,6 +27,7 @@ Extraídos de la web principal (`D:\CLINE\Software Marcos\apps\web\src\config\le
 
 ### Archivos actualizados y creados
 - `index.html`:
+  - Añadido **favicon** (`/media/Favicon.png`) en todas las páginas HTML.
   - Añadido **footer compacto** acorde al diseño (`#faf9f4` / `#093e3e`) con `© 2026 Sala Forja`, enlaces a las políticas legales (`Aviso Legal`, `Privacidad`, `Cookies`) y retorno arriba.
   - Añadido **checkbox obligatorio de aceptación de Política de Privacidad** y **primera capa informativa RGPD** en el modal de solicitud de llamada.
   - Ajustado el manejador `onsubmit` del formulario para evitar errores `HTTP 405` en servidor estático, redirigiendo limpiamente a `/gracias.html` (manteniendo el honeypot `control` y el aviso en `file://`).
