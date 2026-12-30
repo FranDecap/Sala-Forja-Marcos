@@ -58,15 +58,12 @@ Extraídos de la web principal (`D:\CLINE\Software Marcos\apps\web\src\config\le
   - Sin usuario root, `--read-only`, `--cap-drop ALL`, `--security-opt no-new-privileges:true`, `--tmpfs` en `/tmp` y `/var/cache/nginx`, conectado únicamente a `software-marcos_edge_network` sin puertos públicos.
 - **Reverse Proxy y SSL (`Caddyfile`):**
   - Actualizado `D:\CLINE\Software Marcos\infrastructure\docker\Caddyfile` y `/opt/software-marcos/repo/infrastructure/docker/Caddyfile`.
-  - Añadido bloque `salaforja.grupomarcosgarate.com` con SSL automático (Let's Encrypt), `crowdsec_access_log`, compresión `zstd gzip`, HSTS, CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy` y `Permissions-Policy`.
-  - Validado y recargado `mg-caddy-proxy`; comprobado `200 OK` en todas las rutas internas.
+  - Añadido bloque `salaforja.grupomarcosgarate.com` con certificado **Cloudflare Origin CA** (`/config/origin-certs/salaforja.pem` y `salaforja.key`, válido hasta `2041-12-26`), `crowdsec_access_log`, compresión `zstd gzip`, HSTS, CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy` y `Permissions-Policy`.
+  - Validado y recargado `mg-caddy-proxy`; comprobado `HTTP/2 200` en origen y rutas internas.
 
 ---
 
-## 6. Pendiente (Acción Manual en Cloudflare)
-No se dispone de token de API de Cloudflare en el entorno. Para activar el subdominio con SSL público:
-1. Acceder a **Cloudflare** → zona `grupomarcosgarate.com` → **DNS → Records**.
-2. Crear registro **A**:
-   - **Name:** `salaforja`
-   - **IPv4 address:** `169.58.135.93`
-   - **Proxy status:** Proxied (nube naranja), con SSL/TLS en modo **Full (strict)**.
+## 6. Cloudflare DNS y SSL (Completado)
+- **Zona:** `grupomarcosgarate.com` (`375415b5dcd2ee4a431ed3f9577aadcf`)
+- **Registro DNS creado:** `salaforja.grupomarcosgarate.com` · `A` · `169.58.135.93` · **Proxied** (`true`) · TTL Auto
+- **Modo SSL/TLS de la zona:** `strict` (Full Strict con certificado Cloudflare Origin CA en el VPS)
