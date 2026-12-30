@@ -27,10 +27,12 @@ Extraídos de la web principal (`D:\CLINE\Software Marcos\apps\web\src\config\le
 
 ### Archivos actualizados y creados
 - `index.html`:
-  - Añadido **favicon** (`/media/Favicon.png`) en todas las páginas HTML.
+  - Añadido **favicon** (`/media/Favicon.png?v=3`) en todas las páginas HTML.
   - Añadido **footer compacto** acorde al diseño (`#faf9f4` / `#093e3e`) con `© 2026 Sala Forja`, enlaces a las políticas legales (`Aviso Legal`, `Privacidad`, `Cookies`) y retorno arriba.
-  - Añadido **checkbox obligatorio de aceptación de Política de Privacidad** y **primera capa informativa RGPD** en el modal de solicitud de llamada.
-  - Ajustado el manejador `onsubmit` del formulario para evitar errores `HTTP 405` en servidor estático, redirigiendo limpiamente a `/gracias.html` (manteniendo el honeypot `control` y el aviso en `file://`).
+  - Añadido campo obligatorio de **teléfono** y checkbox/primera capa RGPD en el formulario; eliminada la integración de **Calendly**.
+  - Conectado el formulario a `POST /api/lead` con redirección a `/gracias.html`.
+- `api/server.mjs`:
+  - Microservicio Node.js endurecido (`mg-salaforja-api`) que valida estrictamente los leads, aplica rate limiting en Valkey y envía el correo desde `salaforja@grupomarcosgarate.com` hacia `marcosgaraterealtor@gmail.com` mediante **AhaSend API v2**.
 - `gracias.html`:
   - Adaptada al diseño de Sala Forja con enlace directo `mailto:info@grupomarcosgarate.com` y enlaces legales en el pie.
 - `aviso-legal.html`:

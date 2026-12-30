@@ -5,8 +5,7 @@
 <link rel="icon" type="image/png" href="/media/Favicon.png?v=3">
 <link rel="apple-touch-icon" href="/media/Favicon.png?v=3">
 <script>
-// Añade aquí las direcciones completas. El vídeo admite YouTube o MP4.
-const calendly = "";
+// El vídeo admite YouTube o MP4.
 const video = "";
 </script>
 <style>
@@ -86,32 +85,59 @@ form .btn{width:100%}#notice{margin:12px 0 0;color:var(--petrol)}
     <a href="#inicio">Volver arriba ↑</a>
   </nav>
 </footer>
-<dialog aria-labelledby="heading"><button id="x" aria-label="Cerrar">×</button><h2 id="heading">Hablemos</h2><p>Déjame tu correo y te escribiré para acordar día y hora.</p>
-<form name="llamada" method="POST" data-netlify="true" netlify-honeypot="control" action="/gracias.html">
-<input type="hidden" name="form-name" value="llamada"><input hidden style="display:none" name="control" tabindex="-1">
-<label>Nombre<input name="nombre" autocomplete="given-name" required maxlength="70"></label>
-<label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+<dialog aria-labelledby="heading"><button id="x" aria-label="Cerrar">×</button><h2 id="heading">Hablemos</h2><p>Déjame tus datos y te contactaré para acordar día y hora.</p>
+<form name="llamada" method="POST" action="/api/lead">
+<input hidden style="display:none" name="control" tabindex="-1" autocomplete="off">
+<label>Nombre<input name="nombre" autocomplete="given-name" required minlength="2" maxlength="70"></label>
+<label>Correo electrónico<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<label>Teléfono<input name="telefono" type="tel" autocomplete="tel" required minlength="6" maxlength="25" placeholder="+34 600 000 000"></label>
 <label>¿Qué quieres mejorar?<select name="objetivo"><option>Conseguir citas</option><option>Captar en exclusiva</option><option>Negociar y cerrar ventas</option><option>Empezar desde cero</option></select></label>
 <label class="consent"><input type="checkbox" name="privacidad" required><span>He leído y acepto la <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">Política de Privacidad</a>.</span></label>
 <p class="legal-note">Responsable: Estudi Nou Vendrell S.L.U. (NIF B21737465). Finalidad: gestionar tu solicitud de llamada y mentoría en Sala Forja. Legitimación: tu consentimiento. Derechos: acceso, rectificación y supresión en <a href="mailto:info@grupomarcosgarate.com">info@grupomarcosgarate.com</a>.</p>
-<button class="btn">Solicitar llamada</button><p id="notice" role="status"></p></form></dialog>
+<button class="btn" type="submit">Solicitar llamada</button><p id="notice" role="status"></p></form></dialog>
 <script>
 const modal=document.querySelector('dialog');
 document.querySelector('#x').onclick=()=>modal.close();
 document.querySelectorAll('.call').forEach(link=>{
- if(calendly){link.href=calendly;return}
  link.textContent=link.textContent.replace('Agendar','Solicitar');
  link.onclick=e=>{e.preventDefault();modal.showModal()}
 });
-document.querySelector('form').onsubmit=e=>{
+document.querySelector('form').onsubmit=async e=>{
  e.preventDefault();
  const form=e.currentTarget;
+ const notice=document.querySelector('#notice');
+ const btn=form.querySelector('button[type="submit"]');
  if(form.control&&form.control.value)return;
  if(location.protocol==='file:'){
-  document.querySelector('#notice').textContent='Vista previa local. No se ha enviado ninguna solicitud.';
+  notice.textContent='Vista previa local. No se ha enviado ninguna solicitud.';
   return;
  }
- location.href='/gracias.html';
+ notice.textContent='Enviando solicitud...';
+ btn.disabled=true;
+ try{
+  const res=await fetch('/api/lead',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    nombre:form.nombre.value.trim(),
+    email:form.email.value.trim(),
+    telefono:form.telefono.value.trim(),
+    objetivo:form.objetivo.value,
+    privacidad:form.privacidad.checked,
+    control:form.control?form.control.value:''
+   })
+  });
+  const data=await res.json().catch(()=>({}));
+  if(!res.ok||!data.ok){
+   notice.textContent=data.error||'No se pudo enviar la solicitud. Inténtalo de nuevo.';
+   btn.disabled=false;
+   return;
+  }
+  location.href='/gracias.html';
+ }catch{
+  notice.textContent='Error de conexión. Inténtalo de nuevo en unos segundos.';
+  btn.disabled=false;
+ }
 };
 if(video){
  const media=document.querySelector('#media'),url=new URL(video);
