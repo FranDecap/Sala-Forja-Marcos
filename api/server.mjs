@@ -138,6 +138,9 @@ function validateLead(body) {
   if (!privacidad) {
     return { error: 'Debes aceptar la Política de Privacidad.' };
   }
+  return { data: { nombre, email, telefono, objetivo } };
+}
+
 async function sendViaAhaSend({ nombre, email, telefono, objetivo }) {
   if (!AHASEND_API_KEY || !AHASEND_ACCOUNT_ID) {
     throw new Error('AHASEND_NOT_CONFIGURED');
@@ -258,6 +261,3 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`[salaforja-api] listening on :${PORT}`);
 });
-
-  return { data: { nombre, email, telefono, objetivo } };
-}
